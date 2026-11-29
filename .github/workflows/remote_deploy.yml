@@ -3,16 +3,23 @@ on:
   push:
     branches:
       - main
+
+permissions: {}
+
 jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
     steps:
-    - name: executing remote ssh deployment to production
-      uses: appleboy/ssh-action@master
-      with:
-        host: ${{ secrets.HOST }}
-        username: ${{ secrets.USERNAME }}
-        key: ${{ secrets.KEY }}
-        script: |
-          bash ~/softwarecite.com/deployment/update.sh
+      - name: Execute remote SSH deployment to production
+        env:
+          SSH_HOST: ${{ secrets.HOST }}
+          SSH_USER: ${{ secrets.USERNAME }}
+          SSH_KEY: ${{ secrets.KEY }}
+        run: |
+          keyfile="$(mktemp)"
+          trap 'rm -f "$keyfile"' EXIT
+          chmod 600 "$keyfile"
+          printf '%s\n' "$SSH_KEY" > "$keyfile"
+          ssh -i "$keyfile" -o BatchMode=yes -o StrictHostKeyChecking=accept-new \
+            "$SSH_USER@$SSH_HOST" 'bash ~/softwarecite.com/deployment/update.sh'
