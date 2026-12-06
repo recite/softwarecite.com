@@ -38,7 +38,7 @@ jobs:
           test -n "$paths"
           if printf '%s\n' "$paths" | grep -Evq '^(pyproject\.toml|uv\.lock)$'; then exit 0; fi
           gh pr merge "$PR" --repo "$REPO" --auto --merge --match-head-commit "$HEAD_SHA"
-          for attempt in $(seq 1 40); do
+          for _ in $(seq 1 40); do
             state=$(gh pr view "$PR" --repo "$REPO" --json headRefOid,state --jq '[.headRefOid,.state] | join(" ")')
             case "$state" in
               "$HEAD_SHA MERGED") gh workflow run pages.yml --repo "$REPO" --ref main; exit 0 ;;
