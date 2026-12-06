@@ -12,8 +12,9 @@ jobs:
       github.event.workflow_run.head_repository.full_name == github.repository &&
       github.event.workflow_run.pull_requests[0].base.ref == 'main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
-      actions: read
+      actions: write
       contents: write
       pull-requests: write
     steps:
@@ -37,3 +38,13 @@ jobs:
           test -n "$paths"
           if printf '%s\n' "$paths" | grep -Evq '^(pyproject\.toml|uv\.lock)$'; then exit 0; fi
           gh pr merge "$PR" --repo "$REPO" --auto --merge --match-head-commit "$HEAD_SHA"
+          for attempt in $(seq 1 40); do
+            state=$(gh pr view "$PR" --repo "$REPO" --json headRefOid,state --jq '[.headRefOid,.state] | join(" ")')
+            case "$state" in
+              "$HEAD_SHA MERGED") gh workflow run pages.yml --repo "$REPO" --ref main; exit 0 ;;
+              "$HEAD_SHA OPEN") sleep 10 ;;
+              *) exit 0 ;;
+            esac
+          done
+          echo "Timed out waiting for the tested update to merge" >&2
+          exit 1
