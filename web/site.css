@@ -8,3 +8,6 @@ h2{margin:2rem 0 .6rem}.stat{font-size:2rem;margin:1rem 0}form{margin-top:2rem}l
 input,textarea{width:100%;border:1px solid #71857c;border-radius:.3rem;padding:.75rem;font:inherit;background:white;color:inherit}
 textarea{font: .84rem/1.5 monospace}a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #157d70;outline-offset:3px}
 ul{padding-left:1.25rem}li{padding:.3rem 0}#status,.registry,.note{color:#405450}
+
+pre { overflow-x: auto; padding: .8rem; background: #edf2ed; }
+th, td { padding: .3rem .6rem; text-align: left; }
