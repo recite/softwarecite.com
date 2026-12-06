@@ -1,0 +1,64 @@
+{
+ "built": "2026-09-18",
+ "sources": [
+  "dataverse",
+  "zenodo"
+ ],
+ "n_deposits": 13985,
+ "n_deposits_analyzable": 13245,
+ "n_files_analyzable": 146482,
+ "n_packages": 4565,
+ "n_unresolved_names": 2787,
+ "n_collections": 75,
+ "deposits_by_source": {
+  "zenodo": 1543,
+  "dataverse": 12442
+ },
+ "deposits_analyzable_by_source": {
+  "dataverse": 11887,
+  "zenodo": 1358
+ },
+ "deposits_by_language": {
+  "stata": 8942,
+  "r": 6471,
+  "python": 909
+ },
+ "environment_coverage": {
+  "julia_version": {
+   "deposits_carrying": 17,
+   "deposits_eligible": 322
+  },
+  "matlab_version": {
+   "deposits_carrying": 0,
+   "deposits_eligible": 322
+  },
+  "os": {
+   "deposits_carrying": 92,
+   "deposits_eligible": 6434
+  },
+  "python_version": {
+   "deposits_carrying": 300,
+   "deposits_eligible": 917
+  },
+  "r_version": {
+   "deposits_carrying": 183,
+   "deposits_eligible": 6628
+  },
+  "stata_version": {
+   "deposits_carrying": 1194,
+   "deposits_eligible": 8983
+  }
+ },
+ "trawl": {
+  "collections_by_source": {
+   "dataverse": 74,
+   "zenodo": 6
+  },
+  "deposits_in_frame_by_source": {
+   "dataverse": 14674,
+   "zenodo": 1646
+  },
+  "n_files": 447289,
+  "n_mentions": 14853082
+ }
+}

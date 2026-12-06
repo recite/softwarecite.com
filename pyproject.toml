@@ -1,0 +1,18 @@
+[project]
+name = "softwarecite-site"
+version = "0.1.0"
+description = "Build the public Softwarecite package catalog"
+requires-python = ">=3.12"
+dependencies = ["anybadge>=1.16,<2"]
+
+[dependency-groups]
+dev = [
+    "black",
+    "isort",
+    "flake8",
+    "playwright",
+    "duckdb>=2.0.1",
+]
+
+[tool.isort]
+profile = "black"
