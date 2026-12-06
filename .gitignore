@@ -30,3 +30,5 @@ venv/
 .env.dev
 .env.prod
 .env.prod.db
+
+.venv/
