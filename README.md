@@ -22,7 +22,7 @@ Open `http://127.0.0.1:8000/` and search for `stargazer`. Choose a registry, the
 make ci-docker
 ```
 
-GitHub Actions builds and tests each pull request. A push to `main` publishes the tested artifact through GitHub Pages once Pages is enabled. [Deployment and migration](docs/deployment.md) · [Audit and acceptance tests](docs/audit.md) · [Source data and refresh instructions](data/README.md)
+GitHub Actions builds and tests each pull request. A push to `main` publishes the tested artifact through GitHub Pages once Pages is enabled. [Deployment and migration](docs/deployment.md) · [Catalog and browser tests](tests/) · [Source data and refresh instructions](data/README.md)
 
 ### Authors
 
