@@ -1,0 +1,39 @@
+name: Queue routine dependency updates
+on:
+  workflow_run:
+    workflows: ['Test and publish Software Use']
+    types: [completed]
+permissions: {}
+jobs:
+  queue:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.pull_requests[0].base.ref == 'main'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+    steps:
+      # Work only with GitHub metadata. Never check out the PR or load its artifacts.
+      - name: Queue the verified head after its tests
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          PR: ${{ github.event.workflow_run.pull_requests[0].number }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          eligible=$(gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs" \
+            --jq '.jobs[] | select(.name == "classify" and .conclusion == "success") | .steps[] | select(.name == "Eligible uv update" and .conclusion == "success") | .name')
+          if [ -z "$eligible" ]; then exit 0; fi
+          verified_head=$(gh api "repos/$REPO/pulls/$PR" \
+            --jq 'select(.state == "open" and (.draft | not) and .user.id == 49699333 and .user.login == "dependabot[bot]" and .head.repo.full_name == .base.repo.full_name and .base.ref == "main") | .head.sha')
+          if [ "$verified_head" != "$HEAD_SHA" ]; then exit 0; fi
+          paths=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename')
+          test -n "$paths"
+          if printf '%s\n' "$paths" | grep -Evq '^(pyproject\.toml|uv\.lock)$'; then exit 0; fi
+          gh pr merge "$PR" --repo "$REPO" --auto --merge --match-head-commit "$HEAD_SHA"

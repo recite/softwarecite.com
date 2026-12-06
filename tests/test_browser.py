@@ -1,4 +1,5 @@
 import functools
+import os
 import threading
 import unittest
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -14,17 +15,29 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
 class BrowserLookup(unittest.TestCase):
     def test_search_badge_and_evidence_under_a_project_path(self):
-        root = Path(__file__).resolve().parents[1] / "build"
-        server = ThreadingHTTPServer(
-            ("127.0.0.1", 0), functools.partial(QuietHandler, directory=str(root))
-        )
-        self.addCleanup(server.server_close)
-        threading.Thread(target=server.serve_forever, daemon=True).start()
-        self.addCleanup(server.shutdown)
-        base = f"http://127.0.0.1:{server.server_port}/site/"
+        base = os.environ.get("PUBLISHED_SITE_URL")
+        if not base:
+            root = Path(__file__).resolve().parents[1] / "build"
+            server = ThreadingHTTPServer(
+                ("127.0.0.1", 0), functools.partial(QuietHandler, directory=str(root))
+            )
+            self.addCleanup(server.server_close)
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            self.addCleanup(server.shutdown)
+            base = f"http://127.0.0.1:{server.server_port}/site/"
+        base = base.rstrip("/") + "/"
         with sync_playwright() as runner:
             browser = runner.chromium.launch()
             page = browser.new_page(viewport={"width": 390, "height": 844})
+            page.goto(base + "guide/")
+            expect(
+                page.get_by_role("heading", name="Software use in replication code")
+            ).to_be_visible()
+            expect(
+                page.get_by_role("link", name="Download the catalog")
+            ).to_have_attribute(
+                "href", "https://recite.github.io/software-use/catalog.json"
+            )
             page.goto(base + "?q=StArGaZeR")
             for registry in ("CRAN", "PyPI"):
                 expect(
@@ -48,6 +61,8 @@ class BrowserLookup(unittest.TestCase):
             )
             response = page.request.get(badge_url)
             self.assertEqual(response.status, 200)
-            self.assertEqual(response.headers["content-type"], "image/svg+xml")
+            self.assertEqual(
+                response.headers["content-type"].split(";")[0], "image/svg+xml"
+            )
             self.assertIn("3,252", response.text())
             browser.close()

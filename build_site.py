@@ -10,6 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import anybadge
+import markdown
 
 ROOT = Path(__file__).resolve().parent
 SOFTVERSE = "https://recite.github.io/softverse"
@@ -83,10 +84,11 @@ def document(title, root, body, script=""):
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{escape(title)} · Softwarecite</title>
+<title>{escape(title)} · Software Use</title>
 <link rel="stylesheet" href="{root}site.css"></head>
-<body><header><a class="brand" href="{root}">Softwarecite</a>
-<nav><a href="{root}about/">About the data</a></nav></header>
+<body><header><a class="brand" href="{root}">Software Use</a>
+<nav><a href="{root}guide/">Guide</a> ·
+<a href="{root}about/">About the data</a></nav></header>
 <main>{body}</main>{script}</body></html>"""
 
 
@@ -168,9 +170,14 @@ def build(out):
     package records. Registries distinguish packages with the same name.</p>
     <p><a href="{SOURCE}">Source tables ({date})</a> ·
     <a href="{SOFTVERSE}/">Softverse methods</a> ·
-    <a href="https://github.com/recite/softwarecite.com">Softwarecite on GitHub</a>
+    <a href="https://github.com/recite/software-use">Software Use on GitHub</a>
     </p>"""
     write(out, "about/index.html", document("About the data", "../", about))
+    guide = markdown.markdown(
+        (ROOT / "README.md").read_text(encoding="utf-8"),
+        extensions=["fenced_code", "tables", "toc"],
+    )
+    write(out, "guide/index.html", document("Guide", "../", guide))
     for asset in ("site.css", "search.js", "badge.js"):
         shutil.copyfile(ROOT / "web" / asset, out / asset)
     write(out, ".nojekyll", "")
